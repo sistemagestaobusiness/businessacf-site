@@ -716,6 +716,10 @@ const ADS_CONV_CHECKUP = "hm5QCP2Su60dEMDEobsB";   /* rótulo da conversão "Che
 const ADS_CONV_WHATSAPP = "9fMICNvuv60dEMDEobsB";  /* rótulo da conversão "Clique no WhatsApp" */
 window.dataLayer=window.dataLayer||[]; function gtag(){dataLayer.push(arguments);}
 if(ADS_TAG){ const s=document.createElement('script'); s.async=true; s.src='https://www.googletagmanager.com/gtag/js?id='+ADS_TAG; document.head.appendChild(s); gtag('js',new Date()); gtag('config',ADS_TAG); }
+function waBase(n){ /* celular abre o app; computador abre o WhatsApp Web direto */
+  const movel=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  return movel?('https://wa.me/'+n+'?text='):('https://web.whatsapp.com/send?phone='+n+'&text=');
+}
 function conversaoAds(rotulo){ if(ADS_TAG&&rotulo){ try{ gtag('event','conversion',{send_to:ADS_TAG+'/'+rotulo}); }catch(e){} } }
 
 (function(){
@@ -746,9 +750,9 @@ function conversaoAds(rotulo){ if(ADS_TAG&&rotulo){ try{ gtag('event','conversio
   if(n.length>=12){
     const pretty='('+n.slice(2,4)+') '+n.slice(4,n.length-4)+'-'+n.slice(-4);
     document.getElementById('wa-text').textContent=pretty;
-    document.getElementById('wa-link').href='https://wa.me/'+n+'?text='+encodeURIComponent('Olá! Gostaria de conversar sobre a consultoria financeira.');
+    document.getElementById('wa-link').href=waBase(n)+encodeURIComponent('Olá! Gostaria de conversar sobre a consultoria financeira.');
     document.getElementById('wa-link').addEventListener('click',()=>conversaoAds(ADS_CONV_WHATSAPP));
-    document.querySelectorAll('[data-reuniao]').forEach(a=>{a.href='https://wa.me/'+n+'?text='+encodeURIComponent('Olá! Gostaria de agendar uma reunião com a Business A.C.F. para conhecer a consultoria.');a.addEventListener('click',()=>conversaoAds(ADS_CONV_WHATSAPP));});
+    document.querySelectorAll('[data-reuniao]').forEach(a=>{a.href=waBase(n)+encodeURIComponent('Olá! Gostaria de agendar uma reunião com a Business A.C.F. para conhecer a consultoria.');a.addEventListener('click',()=>conversaoAds(ADS_CONV_WHATSAPP));});
     document.getElementById('wa-wrap').hidden=false; document.getElementById('wa-item').hidden=false;
   }
 
@@ -800,13 +804,15 @@ origemLead();
   const views=['cu-start','cu-quiz','cu-form','cu-result'];
   const show=v=>views.forEach(x=>$(x).hidden=(x!==v));
   let i=0, ans=new Array(Q.length).fill(null);
+  /* ordem das alternativas sorteada por pergunta (a nota continua pelo índice original) */
+  const ordem=Q.map(q=>{const o=q.o.map((_,k)=>k);for(let j=o.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[o[j],o[r]]=[o[r],o[j]];}return o;});
   function render(){
     const it=Q[i];
     $('cu-count').textContent='Pergunta '+(i+1)+' de '+Q.length+' · '+it.area;
     $('cu-bar').style.width=(i/Q.length*100)+'%';
     $('cu-question').textContent=it.q;
     const box=$('cu-options'); box.innerHTML='';
-    it.o.forEach((txt,k)=>{
+    ordem[i].forEach(k=>{ const txt=it.o[k];
       const b=document.createElement('button'); b.type='button'; b.className='cu-opt'; b.textContent=txt;
       b.setAttribute('aria-pressed',ans[i]===k?'true':'false');
       b.addEventListener('click',()=>{ans[i]=k; if(i<Q.length-1){i++;render();box.querySelector('button')&&box.querySelector('button').focus();} else {$('cu-bar').style.width='100%';show('cu-form');$('cu-name').focus();}});
@@ -845,7 +851,7 @@ origemLead();
       respostas:Q.map((q,k)=>q.area+': '+(ans[k]!=null?q.o[ans[k]]:'-')).join(' | ')});
     conversaoAds(ADS_CONV_CHECKUP);
     $('cu-wa').onclick=()=>{enviarLead({acao:'whatsapp',id:leadId});conversaoAds(ADS_CONV_WHATSAPP);};
-    $('cu-wa').href=n?('https://wa.me/'+n+'?text='+encodeURIComponent(msg)):'#contato';
+    $('cu-wa').href=n?(waBase(n)+encodeURIComponent(msg)):'#contato';
     show('cu-result');
     requestAnimationFrame(()=>{$('cu-ring').style.strokeDashoffset=String(326.7*(1-score/10));});
     $('cu-result').scrollIntoView({block:'nearest'});
