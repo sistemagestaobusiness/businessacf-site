@@ -715,12 +715,15 @@ const ADS_TAG = "AW-392716864";
 const ADS_CONV_CHECKUP = "hm5QCP2Su60dEMDEobsB";   /* rótulo da conversão "Check-up concluído" */
 const ADS_CONV_WHATSAPP = "9fMICNvuv60dEMDEobsB";  /* rótulo da conversão "Clique no WhatsApp" */
 window.dataLayer=window.dataLayer||[]; function gtag(){dataLayer.push(arguments);}
-if(ADS_TAG){ const s=document.createElement('script'); s.async=true; s.src='https://www.googletagmanager.com/gtag/js?id='+ADS_TAG; document.head.appendChild(s); gtag('js',new Date()); gtag('config',ADS_TAG); }
+/* Google Analytics 4 (propriedade www.businessacf.com.br – GA4). Vazio = não mede. */
+const GA4_ID = "G-S8D1VHT422";
+if(ADS_TAG||GA4_ID){ const s=document.createElement('script'); s.async=true; s.src='https://www.googletagmanager.com/gtag/js?id='+(GA4_ID||ADS_TAG); document.head.appendChild(s); gtag('js',new Date()); if(GA4_ID) gtag('config',GA4_ID); if(ADS_TAG) gtag('config',ADS_TAG); }
+function evento(nome,params){ if(GA4_ID){ try{ gtag('event',nome,Object.assign({send_to:GA4_ID},params||{})); }catch(e){} } }
 function waBase(n){ /* celular abre o app; computador abre o WhatsApp Web direto */
   const movel=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
   return movel?('https://wa.me/'+n+'?text='):('https://web.whatsapp.com/send?phone='+n+'&text=');
 }
-function conversaoAds(rotulo){ if(ADS_TAG&&rotulo){ try{ gtag('event','conversion',{send_to:ADS_TAG+'/'+rotulo}); }catch(e){} } }
+function conversaoAds(rotulo){ evento(rotulo===ADS_CONV_CHECKUP?'generate_lead':'contato_whatsapp'); if(ADS_TAG&&rotulo){ try{ gtag('event','conversion',{send_to:ADS_TAG+'/'+rotulo}); }catch(e){} } }
 
 (function(){
   // degraus do logo, desenhados como contorno
@@ -820,7 +823,7 @@ origemLead();
     });
     $('cu-back').hidden=(i===0);
   }
-  $('cu-begin').addEventListener('click',()=>{i=0;show('cu-quiz');render();$('cu-options').querySelector('button').focus();});
+  $('cu-begin').addEventListener('click',()=>{evento('checkup_inicio');i=0;show('cu-quiz');render();$('cu-options').querySelector('button').focus();});
   $('cu-back').addEventListener('click',()=>{if(i>0){i--;render();}});
   $('cu-restart').addEventListener('click',()=>{ans.fill(null);i=0;show('cu-quiz');render();});
   $('cu-form').addEventListener('submit',e=>{
